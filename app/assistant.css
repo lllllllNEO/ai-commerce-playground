@@ -1,0 +1,53 @@
+.volt-chat {
+  --paper:white; --text:#151c19; --wash:#f2f5f4; --edge:#e3e9e6; --hint:#5b6762;
+  --accent:#89f4c0; --offset:clamp(14px,2vw,28px);
+  position:fixed; z-index:50; right:var(--offset); bottom:calc(var(--offset) + env(safe-area-inset-bottom));
+  font:14px/1.5 Arial,sans-serif; color:var(--text);
+}
+.site.dark ~ .volt-chat {
+  --paper:#171c1e; --text:#f5faf7; --wash:#272f31; --edge:#354042; --hint:#b2bdb9;
+}
+.volt-chat button {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;padding:0}
+.volt-chat button:focus-visible {outline:3px solid #40bd89;outline-offset:3px}
+.volt-chat .launcher {
+  background:var(--accent);color:#11231e;width:60px;height:60px;
+  box-shadow:0 6px 22px #102d2330,0 0 0 1px #102d2314;
+}
+.volt-chat .volt-bot {width:36px;height:36px;filter:none}
+.launcher .volt-bot {animation:bot-bob 4s ease-in-out infinite}
+.volt-bot .eyes {transform-origin:24px 25px;animation:blink-bot 5s infinite}
+.volt-chat .launcher:hover {transform:scale(1.07)}
+.volt-chat .launcher svg:not(.art){width:25px;height:25px}
+#volt-panel {
+  position:absolute;right:0;bottom:72px;display:flex;flex-direction:column;
+  width:min(370px,calc(100vw - 2 * var(--offset)));
+  height:min(500px,calc(100dvh - 78px - 2 * var(--offset) - env(safe-area-inset-bottom)));
+  background:var(--paper);border:1px solid var(--edge);border-radius:24px;
+  box-shadow:0 16px 64px #061d182b;overflow:hidden;
+  transform-origin:bottom right;transform:translateY(10px) scale(.92);opacity:0;visibility:hidden;
+  transition:opacity .2s,transform .26s cubic-bezier(.2,.9,.3,1.1),visibility .26s;
+}
+#volt-panel.expanded {transform:none;opacity:1;visibility:visible}
+.chat-head,.volt-chat form {display:flex;align-items:center;gap:12px}
+.chat-head {padding:17px;border-bottom:1px solid var(--edge)}
+.chat-head b {font-size:16px}
+.chat-head p {color:var(--hint);font-size:12px;margin:0}
+.chat-head button {margin-left:auto;background:var(--wash)}
+.chat-head .volt-bot {background:var(--accent);color:#11231e;padding:4px;border-radius:12px;width:42px;height:42px}
+.chat-log {flex:1;overflow:auto;overscroll-behavior:contain;padding:18px}
+.bubble {width:fit-content;max-width:88%;padding:11px 14px;border-radius:16px 16px 16px 4px;background:var(--wash);overflow-wrap:anywhere;animation:rise .24s}
+.exchange .bubble {margin-top:12px}
+.bubble.mine {margin-left:auto;background:var(--accent);color:#11231e;border-radius:16px 16px 4px 16px}
+.volt-chat form {margin:12px;padding:7px 7px 7px 16px;border-radius:28px;background:var(--wash)}
+.volt-chat form:focus-within {box-shadow:0 0 0 1px #44be91}
+.volt-chat input {color:inherit;min-width:0;font-size:16px;flex:1}
+.volt-chat input::placeholder {color:var(--hint)}
+.volt-chat form button {background:var(--accent);color:#11231e}
+.dots {display:flex;gap:4px;padding:17px}
+.dots span {background:var(--hint);width:6px;height:6px;border-radius:50%;animation:bot-bob .7s infinite}
+.dots span:nth-child(2){animation-delay:.12s}
+.dots span:nth-child(3){animation-delay:.24s}
+@keyframes bot-bob {50%{transform:translateY(-3px)}}
+@keyframes blink-bot {0%,45%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){#volt-panel:not(.expanded){visibility:hidden}}
+@media(max-width:900px){.site{padding-bottom:78px}}
