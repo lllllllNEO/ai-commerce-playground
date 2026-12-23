@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum TicketStatus {
+  OPEN
+  ANSWERED
+  CLOSED
+}
+
+enum OrderStatus {
+  PLACED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id       String     @id @default(cuid())
+  email    String     @unique
+  role     Role       @default(CUSTOMER)
+  darkMode Boolean    @default(false)
+  cart     CartItem[]
+  orders   Order[]
+  tickets  Ticket[]
+  replies  Reply[]
+}
+
+model Category {
+  id       String    @id
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  sku        String      @id
+  name       String
+  brand      String
+  categoryId String
+  category   Category    @relation(fields: [categoryId], references: [id])
+  specs      Json
+  priceUsdCents Int
+  stock      Int
+  active     Boolean     @default(true)
+  cart       CartItem[]
+  lines      OrderItem[]
+
+  @@index([categoryId, priceUsdCents])
+}
+
+model CartItem {
+  userId   String
+  sku      String
+  quantity Int
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product  Product @relation(fields: [sku], references: [sku])
+
+  @@id([userId, sku])
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  status    OrderStatus @default(PLACED)
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id])
+  sku            String
+  product        Product @relation(fields: [sku], references: [sku])
+  quantity       Int
+  unitPriceUsdCents Int
+  productName    String
+
+  @@id([orderId, sku])
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  subject   String
+  body      String
+  status    TicketStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+  replies   Reply[]
+
+  @@index([userId, createdAt])
+}
+
+model Reply {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
